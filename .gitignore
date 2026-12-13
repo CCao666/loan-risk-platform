@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+data/raw/*
+!data/raw/.gitkeep
+warehouse/target/
+warehouse/logs/
+warehouse/.user.yml
+reports/*.joblib
+reports/loan_split.csv
+reports/mlruns/
+reports/experiments/

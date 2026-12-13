@@ -1,0 +1,15 @@
+FROM python:3.11-slim AS modeling
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY modeling/requirements.txt /tmp/modeling-requirements.txt
+RUN pip install --no-cache-dir -r /tmp/modeling-requirements.txt
+
+WORKDIR /app
+COPY modeling ./modeling
+CMD ["python", "-u", "-m", "modeling.train"]
+
+FROM modeling AS rules
+RUN pip install --no-cache-dir nbconvert==7.17.2 ipykernel==7.2.0

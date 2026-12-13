@@ -1,0 +1,30 @@
+name: Pipeline smoke test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run on synthetic loans
+        run: python3 scripts/ci_smoke.py
+      - name: Upload smoke reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-smoke-reports
+          path: |
+            reports/experiments/workflow-*/*.csv
+            reports/experiments/workflow-*/*.json
+            reports/experiments/workflow-*/shap/
+            reports/experiments/workflow-*/policy_robustness/
+          if-no-files-found: error

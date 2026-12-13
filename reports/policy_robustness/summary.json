@@ -1,0 +1,17 @@
+{
+  "random_split_seed": 42,
+  "total_test_loans": 100000,
+  "eligible_test_loans": 57945,
+  "maturity_cutoff": "2019-03-31",
+  "fico_floors": [
+    690,
+    680,
+    670,
+    620
+  ],
+  "dti_cap": 35,
+  "dti_cap_for_60_month_loans": 30,
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 42,
+  "issue_months": 106
+}

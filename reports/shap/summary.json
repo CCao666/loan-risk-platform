@@ -1,0 +1,61 @@
+{
+  "sample_rows": 1000,
+  "seed": 42,
+  "holdout_metrics": {
+    "xgboost": {
+      "roc_auc": 0.7265962506418613,
+      "pr_auc": 0.3921773106097936,
+      "ks": 0.3314847908297221,
+      "precision": 0.558025498528931,
+      "recall": 0.08543115960162154,
+      "f1": 0.14817708333333332
+    },
+    "lightgbm": {
+      "roc_auc": 0.725869778491544,
+      "pr_auc": 0.39114899077524207,
+      "ks": 0.3310598129370879,
+      "precision": 0.5572258284933379,
+      "recall": 0.08162754616886042,
+      "f1": 0.14239566963506198
+    }
+  },
+  "spearman_rank_correlation": 0.9917948717948718,
+  "top_10": {
+    "xgboost": [
+      "int_rate",
+      "term_months",
+      "dti",
+      "fico_avg",
+      "home_ownership",
+      "open_acc",
+      "addr_state",
+      "loan_to_income",
+      "grade",
+      "mort_acc"
+    ],
+    "lightgbm": [
+      "int_rate",
+      "term_months",
+      "fico_avg",
+      "dti",
+      "grade",
+      "home_ownership",
+      "open_acc",
+      "addr_state",
+      "loan_to_income",
+      "mort_acc"
+    ]
+  },
+  "shared_top_10": [
+    "int_rate",
+    "term_months",
+    "dti",
+    "fico_avg",
+    "home_ownership",
+    "open_acc",
+    "addr_state",
+    "loan_to_income",
+    "grade",
+    "mort_acc"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "dag_id": "refresh_loan_warehouse",
+  "ui_http": 200,
+  "before": {
+    "raw_rows": 2260668,
+    "feature_rows": 1348099,
+    "default_rows": 269360,
+    "raw_table_oid": "16386",
+    "feature_table_oid": "16402",
+    "ingested_at": "2026-12-13T04:44:17.287523+00:00"
+  },
+  "runs": [
+    {
+      "run_id": "manual__20261213T060127Z_full",
+      "state": "success",
+      "tasks": {
+        "dbt_run": "success",
+        "load_raw": "success"
+      },
+      "warehouse": {
+        "raw_rows": 2260668,
+        "feature_rows": 1348099,
+        "default_rows": 269360,
+        "raw_table_oid": "16386",
+        "feature_table_oid": "16430",
+        "ingested_at": "2026-12-13T06:04:13.008737+00:00"
+      }
+    },
+    {
+      "run_id": "manual__20261213T060127Z_rerun",
+      "state": "success",
+      "tasks": {
+        "dbt_run": "success",
+        "load_raw": "success"
+      },
+      "warehouse": {
+        "raw_rows": 2260668,
+        "feature_rows": 1348099,
+        "default_rows": 269360,
+        "raw_table_oid": "16386",
+        "feature_table_oid": "16445",
+        "ingested_at": "2026-12-13T06:05:52.794357+00:00"
+      }
+    }
+  ]
+}

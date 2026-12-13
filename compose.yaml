@@ -1,0 +1,124 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: loans
+      POSTGRES_USER: loans
+      POSTGRES_PASSWORD: loans
+    volumes:
+      - loan_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "loans", "-d", "loans"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  data:
+    build: .
+    profiles: ["jobs"]
+    environment:
+      PGHOST: db
+      PGDATABASE: loans
+      PGUSER: loans
+      PGPASSWORD: loans
+      LOANS_CSV: /data/accepted_2007_to_2018Q4.csv.gz
+    volumes:
+      - ./data/raw:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  train:
+    build: &modeling_build
+      context: .
+      dockerfile: Dockerfile.modeling
+      target: modeling
+    profiles: ["jobs"]
+    environment: &warehouse_client
+      PGHOST: db
+      PGDATABASE: loans
+      PGUSER: loans
+      PGPASSWORD: loans
+      OPENBLAS_NUM_THREADS: 2
+      OMP_THREAD_LIMIT: 2
+      MALLOC_ARENA_MAX: 2
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+  rules:
+    build:
+      <<: *modeling_build
+      target: rules
+    profiles: ["jobs"]
+    environment:
+      <<: *warehouse_client
+      RULES_OUTPUT_DIR: /app/reports/rules
+    volumes:
+      - ./notebooks:/app/notebooks:ro
+      - ./reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /app/reports/rules &&
+        jupyter nbconvert --to notebook --execute
+        --ExecutePreprocessor.timeout=600
+        --output-dir=/app/reports/rules
+        --output=lending_decision_rules.executed.ipynb
+        /app/notebooks/lending_decision_rules.ipynb
+
+  api:
+    build: *modeling_build
+    profiles: ["serve"]
+    command: ["uvicorn", "modeling.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - ./reports:/app/reports:ro
+    ports:
+      - "127.0.0.1:18001:8000"
+
+  mlflow:
+    build: *modeling_build
+    profiles: ["serve"]
+    command:
+      - sh
+      - -c
+      - python -m modeling.track && exec mlflow ui --backend-store-uri file:///app/reports/mlruns --host 0.0.0.0 --port 5000
+    volumes:
+      - ./reports:/app/reports
+    ports:
+      - "127.0.0.1:5002:5000"
+
+
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    profiles: ["orchestration"]
+    command: standalone
+    environment:
+      <<: *warehouse_client
+      AIRFLOW_HOME: /opt/airflow/state
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: "300"
+      LOANS_CSV: /data/accepted_2007_to_2018Q4.csv.gz
+    volumes:
+      - ./data/raw:/data:ro
+      - airflow_state:/opt/airflow/state
+    ports:
+      - "127.0.0.1:18081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  loan_data:
+  airflow_state:

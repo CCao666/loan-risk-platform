@@ -1,0 +1,16 @@
+{
+  "random_split_seed": 42,
+  "total_test_loans": 100000,
+  "eligible_test_loans": 57945,
+  "eligible_test_defaults": 8804,
+  "maturity_cutoff": "2019-03-31",
+  "fico_floor": 620,
+  "dti_cap": 35,
+  "dti_cap_for_60_month_loans": 30,
+  "matched_approval_count": 56499,
+  "full_holdout_roc_auc": {
+    "xgboost": 0.7265962506418613,
+    "lightgbm": 0.725869778491544
+  },
+  "curve_definition": "Vary the rule's FICO floor with fixed DTI caps, and rank each model by predicted risk."
+}
