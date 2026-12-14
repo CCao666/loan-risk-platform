@@ -71,6 +71,20 @@ Both models had lower observed default rates than the rule at each of four match
 
 [Matched-approval results](reports/policy_backtest/matched_approval.csv) · [Bootstrap figure](reports/policy_robustness/bootstrap_intervals.png) · [Interval estimates](reports/policy_robustness/bootstrap_intervals.csv) · [Monthly figure](reports/policy_robustness/monthly_robustness.png) · [Rules notebook](reports/rules/lending_decision_rules.executed.ipynb)
 
+### Loss given default and exposure at default
+
+The standalone [LGD and EAD module](modeling/lgd_ead.py) complements PD scoring. LGD uses the mean share of outstanding principal lost after net recoveries on charged-off training loans. EAD uses linear regression to estimate the share of funded principal outstanding at charge-off and converts that share to dollars. The CSV provides a principal balance proxy calculated as funded principal minus principal repaid.
+
+The first **50,000 CSV rows** yielded **2,662 training loans** and **661 test loans** after filtering to eligible charge-offs and matching loan IDs to the saved random split.
+
+| Test metric | Estimate | Training-mean EAD baseline |
+|---|---:|---:|
+| LGD mean absolute error | **7.42 pp** | — |
+| EAD amount mean absolute error | **$2,185** | $2,653 |
+| EAD rate mean absolute error | **14.82 pp** | 17.29 pp |
+
+The fitted LGD rate was **90.39%**. Linear regression reduced the EAD dollar error by **17.6%** versus applying the training mean EAD rate to each loan's funded amount.
+
 ## Screenshots
 
 **Airflow ingestion** · Two successful warehouse refreshes, each loading 2,260,668 raw loans. [Run records](reports/airflow_refresh.json)
@@ -98,6 +112,14 @@ Both models had lower observed default rates than the rule at each of four match
 2. Start PostgreSQL and Airflow with **docker compose up --build -d db airflow**. Open [Airflow](http://localhost:18081) and manually trigger **refresh_loan_warehouse** to load the raw table.
 3. Run **bash run_pipeline.sh** to execute dbt, fit the four models, and generate SHAP, PSI, and approval robustness reports. The command reads **reports/loan_split.csv** and the fitted preprocessing from **reports/model.joblib**.
 4. Use **docker compose up --build -d api mlflow** for the [scoring API](http://localhost:18001/docs) and the [experiment UI](http://localhost:5002).
+
+### Standalone LGD and EAD sample
+
+With the modeling dependencies installed and the local CSV and saved split in place, run this command from the project root. It writes the model and metrics to `reports/experiments/lgd_ead_simple/`.
+
+~~~bash
+python -m modeling.lgd_ead --max-rows 50000
+~~~
 
 ## Tests
 
